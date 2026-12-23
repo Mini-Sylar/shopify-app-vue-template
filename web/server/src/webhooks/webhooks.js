@@ -1,12 +1,17 @@
 import { DeliveryMethod } from '@shopify/shopify-api'
 import { processWebhook } from '../utils/webhook-utils.js'
+import { User } from '../models/sqlite/user.js'
+import { Webhook } from '../models/sqlite/webhooks.js'
 
 /**
  * Add your webhook handlers here. The key should be the topic of the webhook
- * @see https://shopify.dev/docs/api/admin-graphql/2025-01/enums/webhooksubscriptiontopic
+ * @see https://shopify.dev/docs/api/admin-graphql/latest/enums/webhooksubscriptiontopic
  */
 /**************************************************************
- * NOTE: GDPR Webhooks are mandatory for public apps in the EU.
+ * NOTE: The compliance webhooks (CUSTOMERS_DATA_REQUEST, CUSTOMERS_REDACT and
+ * SHOP_REDACT) are mandatory for every app on the Shopify App Store.
+ * This template stores no customer data. If your app does, you must return or
+ * delete it in the handlers below.
  ***************************************************************/
 
 /**
@@ -97,6 +102,11 @@ export default {
       //   "shop_id": 954889,
       //   "shop_domain": "{shop}.myshopify.com"
       // }
+
+      // Delete everything stored for this shop. Webhooks reference users, so they go first.
+      // If this throws, Shopify gets a 500 and retries the webhook.
+      await Webhook.deleteByShop(shop)
+      await User.delete(shop)
     }
   },
   APP_UNINSTALLED: {
@@ -104,7 +114,7 @@ export default {
     callbackUrl: '/api/webhooks',
     callback: async (topic, shop, body, webhookId) => {
       const _payload = await processWebhook(topic, shop, body, webhookId)
-      // ! YOU CAN DELETE USER HERE
+      // Sessions are deleted by the Shopify library, the user is deleted in SHOP_REDACT
       // Payload has the following shape:
       // {
       //   "shop_id": 954889,

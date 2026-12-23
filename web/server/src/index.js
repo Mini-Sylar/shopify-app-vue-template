@@ -7,7 +7,6 @@ import shopify from './shopify.js'
 import WebhookHandlers from './webhooks/webhooks.js'
 import productsRoutes from './routes/products.js'
 import { validateWebhookRequest } from './utils/webhook-utils.js'
-import { registerUser } from './middlewares/user-middleware.js'
 
 const PORT = parseInt(process.env.BACKEND_PORT || process.env.PORT || '3000', 10)
 
@@ -19,14 +18,8 @@ const STATIC_PATH =
 const app = express()
 app.use(express.raw({ type: 'application/json' }))
 
-// Set up Shopify authentication and webhook handling
-app.get(shopify.config.auth.path, shopify.auth.begin())
-app.get(
-  shopify.config.auth.callbackPath,
-  shopify.auth.callback(),
-  registerUser,
-  shopify.redirectToShopifyOrAppRoot()
-)
+// Authentication uses token exchange, so no OAuth routes are needed.
+// See `future` and `hooks` in ./shopify.js
 app.post(
   shopify.config.webhooks.path,
   validateWebhookRequest,

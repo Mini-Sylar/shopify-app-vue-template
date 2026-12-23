@@ -2,7 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import AboutView from '../views/AboutView.vue'
 import ExitIframe from '../views/ExitIframe.vue'
-import { setI18nLanguage, SUPPORT_LOCALES, loadLocaleMessages, i18n } from '@/i18n'
+import {
+  setI18nLanguage,
+  SUPPORT_LOCALES,
+  loadLocaleMessages,
+  getPreferredLocale,
+  i18n
+} from '@/i18n'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -34,15 +40,33 @@ const router = createRouter({
   ]
 })
 
+// The server needs these to serve the page inside the Shopify admin iframe, so keep them in the
+// URL. Otherwise reloading the iframe after a navigation fails with "No shop provided".
+const EMBED_PARAMS = ['shop', 'host', 'embedded']
+
+function pickEmbedParams(query) {
+  return Object.fromEntries(
+    EMBED_PARAMS.filter((key) => query[key]).map((key) => [key, query[key]])
+  )
+}
+
+router.beforeEach((to, from) => {
+  const embedParams = pickEmbedParams(from.query)
+  if (Object.keys(embedParams).some((key) => !to.query[key])) {
+    return { ...to, query: { ...embedParams, ...to.query } }
+  }
+})
+
 // i18n navigation guard
 router.beforeEach(async (to) => {
+  // Not a localized page, and it needs its own query params
+  if (to.name === 'exitiframe') return
+
   const paramsLocale = Array.isArray(to.params.locale) ? to.params.locale[0] : to.params.locale
-  const locale =
-    localStorage.getItem('app_locale') || i18n.global.locale || i18n.global.fallbackLocale
 
   // use locale if paramsLocale is not in SUPPORT_LOCALES
   if (!SUPPORT_LOCALES.includes(paramsLocale)) {
-    return `/${locale}`
+    return { path: `/${getPreferredLocale()}`, query: pickEmbedParams(to.query) }
   }
 
   // load locale messages

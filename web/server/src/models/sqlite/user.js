@@ -8,8 +8,12 @@ export const User = {
     const existingUser = await this.read(shop)
     if (existingUser) return existingUser
 
-    const query = `INSERT INTO ${this.userTableName} (shop) VALUES (?)`
-    await this.__query(query, [shop])
+    // Single statement, so concurrent first requests can't insert the same shop twice
+    const query = `
+      INSERT INTO ${this.userTableName} (shop)
+      SELECT ? WHERE NOT EXISTS (SELECT 1 FROM ${this.userTableName} WHERE shop = ?)
+    `
+    await this.__query(query, [shop, shop])
 
     const user = await this.read(shop)
     if (!user || !this.db) throw new Error('Failed to create user record')

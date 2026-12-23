@@ -71,8 +71,8 @@ const NOUNS = [
 
 const DEFAULT_PRODUCTS_COUNT = 5
 const CREATE_PRODUCT_MUTATION = `
-  mutation CreateProduct($input: ProductInput!) {
-    productCreate(input: $input) {
+  mutation CreateProduct($product: ProductCreateInput!) {
+    productCreate(product: $product) {
       product {
         id
         title
@@ -107,7 +107,7 @@ export default async function productCreator(session, count = DEFAULT_PRODUCTS_C
     for (let i = 0; i < count; i++) {
       const productResponse = await client.request(CREATE_PRODUCT_MUTATION, {
         variables: {
-          input: {
+          product: {
             title: `${randomTitle()}`
             // include other necessary fields here
           }

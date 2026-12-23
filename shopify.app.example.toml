@@ -10,20 +10,16 @@ handle = ""
 [build]
 automatically_update_urls_on_dev = true
 dev_store_url = ""
-include_config_on_deploy = true
 
 [webhooks]
-api_version = "2024-10"
+api_version = "2026-10"
 
   [[webhooks.subscriptions]]
-  topics = [
-  "app/uninstalled",
-  "products/create",
-  "products/update",
-  "products/delete"
-]
+  # Every topic listed here needs a matching handler in web/server/src/webhooks/webhooks.js
+  topics = [ "app/uninstalled", "products/create" ]
   compliance_topics = [ "customers/redact", "customers/data_request", "shop/redact" ]
-  uri = "/webhooks"
+  # Must match `webhooks.path` in web/server/src/shopify.js
+  uri = "/api/webhooks"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes

@@ -1,8 +1,9 @@
 import { BillingInterval, ApiVersion } from '@shopify/shopify-api'
 import { shopifyApp } from '@shopify/shopify-app-express'
 import { BetterSQLiteSessionStorage } from '@minisylar/shopify-app-session-storage-better-sqlite'
-// import { restResources } from "@shopify/shopify-api/rest/admin/2024-10";
+// import { restResources } from "@shopify/shopify-api/rest/admin/2026-10";
 import { DB_PATH, initDatabase } from './database/database.js'
+import { User } from './models/sqlite/user.js'
 
 // ! Initialize the database
 initDatabase()
@@ -20,7 +21,7 @@ export const billingConfig = {
 
 const shopify = shopifyApp({
   api: {
-    apiVersion: ApiVersion.July25,
+    apiVersion: ApiVersion.October26,
     // restResources, if you need to use REST API @deprecated
     billing: undefined // or replace with billingConfig above to enable example billing
   },
@@ -33,7 +34,16 @@ const shopify = shopifyApp({
   },
   sessionStorage: new BetterSQLiteSessionStorage(DB_PATH), // This should be replaced with your preferred storage strategy
   future: {
-    tokenExchange: true
+    tokenExchange: true,
+    // Required by Shopify: apps using non-expiring offline tokens are delisted from January 1, 2027
+    // https://shopify.dev/docs/apps/build/security/credentials-and-data/use-expiring-offline-access-tokens
+    expiringOfflineAccessTokens: true
+  },
+  hooks: {
+    // Runs every time a new access token is obtained, including on install and reinstall
+    afterAuth: async ({ session }) => {
+      await User.create({ shop: session.shop })
+    }
   }
 })
 

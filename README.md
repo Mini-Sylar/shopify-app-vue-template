@@ -52,9 +52,9 @@ root/
 ├── client/                 # Frontend Vue app, See client README.md
 ├── server/                 # Backend Node.js app
 │   ├── database/           # DB configuration (default: SQLite)
-│   ├── middleware/         # Middleware for user capture
 │   ├── models/             # Models for User and Webhook
 │   ├── routes/             # Default product routes
+│   ├── scripts/            # One-off scripts (offline token migration)
 │   ├── services/           # Shopify product creator
 │   ├── utils/              # Utilities (locale, webhook processing)
 │   ├── webhook/            # Webhook handlers (GDPR compliance included)
@@ -79,6 +79,7 @@ root/
 | `npm run info`          | Display info about the Shopify app                                    |
 | `npm run generate`      | Generate a theme extension                                            |
 | `npm run deploy`        | Deploy the app                                                        |
+| `npm run migrate:tokens`| Replace stored non-expiring offline tokens (see Shopify Requirements)  |
 | `npm run show:env`      | Show environment variables for production deployment                  |
 | `npm run lint`          | Run ESLint on the entire project                                      |
 | `npm run lint:server`   | Run ESLint on the server only                                         |
@@ -90,6 +91,24 @@ root/
 | `npm run server:install`| Install server dependencies                                           |
 | `npm run server:uninstall`| Uninstall server dependencies                                       |
 
+
+## Shopify Requirements
+
+The template handles these for you:
+
+- Session token authentication with token exchange, without cookies or local storage
+- [Expiring offline access tokens](https://shopify.dev/docs/apps/build/security/credentials-and-data/use-expiring-offline-access-tokens)
+- The mandatory [compliance webhooks](https://shopify.dev/docs/apps/build/compliance/privacy-law-compliance), as configured in `shopify.app.example.toml`
+- GraphQL Admin API `2026-10`
+
+You still need to:
+
+1. **Configure an [IP allowlist](https://shopify.dev/docs/apps/build/security/credentials-and-data/restrict-api-access-to-your-ip-addresses)** in the Dev Dashboard. Shopify removes public apps without one on January 15, 2027.
+2. **Migrate existing installs.** If your app was installed before `expiringOfflineAccessTokens` was enabled, back up your database, then run `npm run migrate:tokens` once on your server. Shopify permanently invalidates the old tokens.
+3. **Return or delete customer data** in `web/server/src/webhooks/webhooks.js` if your app stores any.
+4. **[Declare your network access](https://shopify.dev/docs/apps/build/security/storefront/declare-network-access)** if you add a theme app extension, app proxy or web pixel.
+
+---
 
 ## FAQ
 
@@ -113,8 +132,11 @@ HOST=https://shopify-vue.minisylar.com
 - For manual deployment:
 
 ```bash
-docker build --build-arg SHOPIFY_API_KEY=<your_api_key> --build-arg SHOPIFY_API_SECRET=<your_api_secret> \
+docker build --build-arg SHOPIFY_API_KEY=<your_api_key> \
 --build-arg SCOPES=<your_scopes> --build-arg HOST=<your_host> -t <image_name>:<tag> .
+
+# The secret is passed at runtime so it is never stored in the image
+docker run -p 8081:8081 -e PORT=8081 -e SHOPIFY_API_SECRET=<your_api_secret> <image_name>:<tag>
 ```
 
 > **Note:** Omit `<` and `>` when providing values. Store secrets securely if using CI/CD pipelines.

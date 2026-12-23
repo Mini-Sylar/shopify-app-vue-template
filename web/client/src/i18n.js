@@ -5,6 +5,39 @@ import zh from './locales/zh.json'
 import { appBridge } from './plugins/appBridge'
 
 export const SUPPORT_LOCALES = ['en', 'zh']
+const DEFAULT_LOCALE = 'en'
+const LOCALE_KEY = 'app_locale'
+
+// Browsers can block storage inside the Shopify admin iframe (e.g. incognito), which makes any
+// access throw. It only remembers a preference here, so the app must work without it.
+function readStoredLocale() {
+  try {
+    return localStorage.getItem(LOCALE_KEY)
+  } catch {
+    return null
+  }
+}
+
+function storeLocale(locale) {
+  try {
+    localStorage.setItem(LOCALE_KEY, locale)
+  } catch {
+    // Storage is blocked, the locale stays in the URL
+  }
+}
+
+/**
+ * The first supported locale out of: saved preference, Shopify admin language, default
+ * @returns {string}
+ */
+export function getPreferredLocale() {
+  const candidates = [readStoredLocale(), appBridge?.config?.locale]
+  for (const candidate of candidates) {
+    const language = candidate?.split('-')[0]
+    if (SUPPORT_LOCALES.includes(language)) return language
+  }
+  return DEFAULT_LOCALE
+}
 
 export function setupI18n(options) {
   const i18n = createI18n(options)
@@ -22,7 +55,7 @@ export function setI18nLanguage(i18n, locale) {
   } else {
     i18n.global.locale = locale
   }
-  localStorage.setItem('app_locale', locale)
+  storeLocale(locale)
   document.querySelector('html').setAttribute('lang', locale)
 }
 
@@ -43,11 +76,11 @@ export async function loadLocaleMessages(i18n, locale) {
 }
 
 export const i18n = setupI18n({
-  locale: localStorage.getItem('app_locale') || appBridge?.config?.locale || 'en',
+  locale: getPreferredLocale(),
   messages: {
     en, // Remove line for lazy loading
     zh
   },
-  fallbackLocale: localStorage.getItem('app_locale') || appBridge?.config?.locale || 'en',
+  fallbackLocale: DEFAULT_LOCALE,
   legacy: false
 })

@@ -6,23 +6,29 @@
   "main": "src/index.js",
   "scripts": {
     "debug": "node --inspect-brk src/index.js",
-    "dev": "cross-env NODE_ENV=development nodemon src/index.js --ignore ../client",
-    "serve": "cross-env NODE_ENV=production node src/index.js"
+    "dev": "cross-env NODE_ENV=development node --watch src/index.js",
+    "serve": "cross-env NODE_ENV=production node src/index.js",
+    "migrate:tokens": "node src/scripts/migrate-offline-tokens.js"
   },
   "type": "module",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.13.0"
   },
   "dependencies": {
-    "@shopify/shopify-app-express": "^8.0.0",
     "@minisylar/shopify-app-session-storage-better-sqlite": "^2.0.1",
-    "better-sqlite3": "^13.0.3",
-    "compression": "^1.8.1",
+    "@shopify/shopify-api": "^15.2.0",
+    "@shopify/shopify-app-express": "^8.0.10",
+    "@shopify/shopify-app-session-storage": "^7.0.8",
+    "better-sqlite3": "^13.2.0",
+    "compression": "^1.8.2",
     "cross-env": "^10.1.0",
-    "serve-static": "^2.2.1",
-    "express": "^5.2.1"
+    "express": "^5.3.0",
+    "serve-static": "^2.2.1"
   },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
+  "overrides": {
+    "@minisylar/shopify-app-session-storage-better-sqlite": {
+      "@shopify/shopify-api": "^15.2.0",
+      "@shopify/shopify-app-session-storage": "^7.0.8"
+    }
   }
 }

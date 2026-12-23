@@ -19,6 +19,7 @@
     "generate": "shopify app generate",
     "deploy": "shopify app deploy",
     "show:env": "shopify app env show",
+    "migrate:tokens": "npm run migrate:tokens --workspace web/server",
     "lint": "npm-run-all2 --parallel lint:*",
     "lint:server": "eslint \"web/server/src/**/*.js\" --fix --ignore-pattern .gitignore",
     "lint:client": "eslint \"web/client/src/**/*.{js,vue}\" --fix --ignore-pattern .gitignore",
@@ -34,17 +35,26 @@
     "version:major": "npm version major --workspaces --include-workspace-root --no-git-tag-version && npm install --package-lock-only"
   },
   "optionalDependencies": {
-    "@shopify/cli": "^4.6.1"
+    "@shopify/cli": "^5.2.9"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.8.1",
-    "globals": "^17.11.0",
-    "npm-run-all2": "^9.0.3",
-    "prettier": "^3.9.6"
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "npm-run-all2": "^9.1.0",
+    "prettier": "^3.10.3"
   },
   "allowScripts": {
     "esbuild@0.28.1": true,
-    "better-sqlite3@13.0.3": true
+    "better-sqlite3@13.2.0": true
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "overrides": {
+    "@minisylar/shopify-app-session-storage-better-sqlite": {
+      "@shopify/shopify-api": "^15.2.0",
+      "@shopify/shopify-app-session-storage": "^7.0.8"
+    }
   }
 }
