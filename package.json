@@ -47,16 +47,12 @@
   "allowScripts": {
     "@swc/core@1.16.32": true,
     "esbuild@0.28.1": true,
-    "better-sqlite3@13.2.0": true
+    "better-sqlite3": false
   },
   "engines": {
     "node": ">=22.13.0"
   },
   "overrides": {
-    "@minisylar/shopify-app-session-storage-better-sqlite": {
-      "@shopify/shopify-api": "^15.2.0",
-      "@shopify/shopify-app-session-storage": "^7.0.8"
-    },
     "@swc/cli": {
       "minimatch": "^11.0.22"
     }
