@@ -84,13 +84,21 @@ export const Webhook = {
     }
   },
 
+  deleteByShop: async function (shop) {
+    await this.ready
+    await this.__query(`DELETE FROM ${this.webhooksTableName} WHERE shop = ?`, [shop])
+  },
+
   update: async function (webhookId, updates) {
     await this.ready
     if (!this.db) throw new Error('Database not initialized')
 
     try {
       const updateColumns = Object.keys(updates).map((key) => `${key} = ?`).join(', ')
-      const updateValues = Object.values(updates)
+      // SQLite has no boolean type, and better-sqlite3 throws when given one
+      const updateValues = Object.values(updates).map((value) =>
+        typeof value === 'boolean' ? Number(value) : value
+      )
 
       this.db
         .prepare(`UPDATE ${this.webhooksTableName} SET ${updateColumns} WHERE webhook_id = ?`)
