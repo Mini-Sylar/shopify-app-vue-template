@@ -21,7 +21,7 @@ router.get('/count', async (_req, res) => {
   }
 })
 
-router.get('/create', async (_req, res) => {
+router.post('/create', async (_req, res) => {
   let status = 200
   let error = null
 

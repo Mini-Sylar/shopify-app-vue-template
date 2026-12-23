@@ -24,8 +24,12 @@ export const User = {
       return existingUser
     }
     // create user
-    const query = `INSERT INTO ${this.userTableName} (shop) VALUES (?)`
-    await this.__query(query, [data.shop])
+    // Single statement, so concurrent first requests can't insert the same shop twice
+    const query = `
+      INSERT INTO ${this.userTableName} (shop)
+      SELECT ? WHERE NOT EXISTS (SELECT 1 FROM ${this.userTableName} WHERE shop = ?)
+    `
+    await this.__query(query, [data.shop, data.shop])
 
     const user = await this.read(data.shop)
 

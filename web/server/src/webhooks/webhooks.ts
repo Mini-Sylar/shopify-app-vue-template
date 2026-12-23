@@ -1,6 +1,8 @@
 import { DeliveryMethod } from '@shopify/shopify-api'
 import { type WebhookHandlersParam } from '@shopify/shopify-app-express'
 import { processWebhook } from '../utils/webhook-utils.js'
+import { User } from '../models/sqlite/user.js'
+import { Webhook } from '../models/sqlite/webhooks.js'
 import {
   CustomerDataRequestPayload,
   ShopRedactionPayload,
@@ -54,7 +56,7 @@ const webhookHandlers: WebhookHandlersParam = {
           webhookId
         )
         if (payload && isCustomerDataRequestPayload(payload)) {
-          console.log(`Processing data request for customer: ${payload.customer.email}`)
+          console.log(`Processing data request for customer: ${payload.customer.id}`)
           // Here you would implement the logic to gather and provide the customer's data
           // This might include order history, preferences, or any other data your app stores
         } else {
@@ -77,7 +79,7 @@ const webhookHandlers: WebhookHandlersParam = {
       try {
         const payload = await processWebhook<CustomerRedactionPayload>(topic, shop, body, webhookId)
         if (payload) {
-          console.log(`Processing data redaction for customer: ${payload.customer.email}`)
+          console.log(`Processing data redaction for customer: ${payload.customer.id}`)
           // Implement logic to remove or anonymize customer data
           // This should handle all personal data associated with the customer
         } else {
@@ -98,18 +100,12 @@ const webhookHandlers: WebhookHandlersParam = {
     deliveryMethod: DeliveryMethod.Http,
     callbackUrl: '/api/webhooks',
     callback: async (topic: string, shop: string, body: string, webhookId: string) => {
-      try {
-        const payload = await processWebhook<ShopRedactionPayload>(topic, shop, body, webhookId)
-        if (payload) {
-          console.log(`Processing shop data redaction for: ${payload.shop_domain}`)
-          // Implement logic to remove or anonymize shop data
-          // This should handle all data associated with the shop
-        } else {
-          console.error('Invalid shop redaction payload received')
-        }
-      } catch (error) {
-        console.error('Error processing shop redaction:', error)
-      }
+      await processWebhook<ShopRedactionPayload>(topic, shop, body, webhookId)
+
+      // Delete everything stored for this shop. Webhooks reference users, so they go first.
+      // Not caught on purpose: if this throws, Shopify gets a 500 and retries the webhook.
+      await Webhook.deleteByShop(shop)
+      await User.delete(shop)
     }
   },
 

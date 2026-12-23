@@ -98,7 +98,7 @@ export function validateWebhookRequest(
  *
  * @param topic {string} The webhook topic (e.g., 'PRODUCTS_CREATE')
  * @param shop {string} The shop's myshopify.com domain
- * @param body {ArrayBuffer | string} Raw webhook payload
+ * @param body {ArrayBuffer | Buffer | string} Raw webhook payload
  * @param webhookId {string} Unique identifier for this webhook event
  * @returns {Promise<T | undefined>} Parsed webhook payload of type T
  *
@@ -122,7 +122,7 @@ export function validateWebhookRequest(
 export async function processWebhook<T>(
   topic: string,
   shop: string,
-  body: ArrayBuffer | string,
+  body: ArrayBuffer | Buffer | string,
   webhookId: string // Changed from number to string to match Shopify's webhook IDs
 ): Promise<T | undefined> {
   console.log(`************* STARTED ${topic} *************`)
@@ -144,8 +144,9 @@ export async function processWebhook<T>(
     })
 
     let payload: T
-    if (body instanceof ArrayBuffer) {
-      const bodyString = Buffer.from(body).toString('utf8')
+    // express.raw() in index.ts delivers the body as a Buffer
+    if (body instanceof ArrayBuffer || Buffer.isBuffer(body)) {
+      const bodyString = Buffer.from(body as ArrayBuffer).toString('utf8')
       payload = JSON.parse(bodyString) as T
     } else if (typeof body === 'string') {
       payload = JSON.parse(body) as T

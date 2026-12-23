@@ -20,7 +20,8 @@ const proxyOptions = {
   ws: false
 }
 
-const host = process.env.HOST ? process.env.HOST.replace(/https?:\/\//, '') : 'localhost'
+const host = new URL(process.env.SHOPIFY_APP_URL || 'http://localhost').hostname
+console.log('Vite config host:', host)
 
 let hmrConfig
 if (host === 'localhost') {
@@ -41,35 +42,9 @@ if (host === 'localhost') {
 
 export default defineConfig({
   root: dirname(fileURLToPath(import.meta.url)),
-  plugins: [
-    {
-      name: 'vite-plugin-replace-shopify-api-key',
-      transformIndexHtml() {
-        return {
-          tags: [
-            {
-              injectTo: 'head-prepend',
-              tag: 'meta',
-              attrs: {
-                name: 'shopify-api-key',
-                content: process.env.SHOPIFY_API_KEY
-              }
-            },
-            {
-              injectTo: 'head-prepend',
-              tag: 'script',
-              attrs: {
-                src: 'https://cdn.shopify.com/shopifycloud/app-bridge.js'
-              }
-            }
-          ]
-        }
-      }
-    },
-    vue()
-  ],
+  plugins: [vue()],
   define: {
-    'process.env.SHOPIFY_API_KEY': JSON.stringify(process.env.SHOPIFY_API_KEY)
+    'process.env.VITE_SHOPIFY_API_KEY': JSON.stringify(process.env.SHOPIFY_API_KEY || '')
   },
   resolve: {
     preserveSymlinks: true,
@@ -84,7 +59,7 @@ export default defineConfig({
     proxy: {
       '^/(\\?.*)?$': proxyOptions,
       '^/api(/|(\\?.*)?$)': proxyOptions
-    }
-  },
-  allowedHosts: process.env.NODE_ENV === 'development' ? true : [host]
+    },
+    allowedHosts: process.env.NODE_ENV === 'development' ? true : [host]
+  }
 })

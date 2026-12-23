@@ -43,6 +43,7 @@ export const useProductCounterStore = defineStore('productCounter', () => {
 
     try {
       const response = await fetch('/api/products/create', {
+        method: 'POST',
         signal: controller.signal
       })
       if (!response.ok) {

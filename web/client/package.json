@@ -12,24 +12,24 @@
     "typecheck": "vue-tsc --noEmit --skipLibCheck"
   },
   "dependencies": {
-    "pinia": "^4.0.3",
-    "vue": "^3.5.41",
-    "vue-i18n": "^11.4.8",
-    "vue-router": "^5.2.0"
+    "pinia": "^4.1.1",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.5.3",
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
-    "@tsconfig/node22": "^22.0.5",
-    "@types/node": "^26.2.0",
-    "@vitejs/plugin-vue": "^6.0.8",
-    "@shopify/app-bridge-types": "^0.7.2",
+    "@tsconfig/node22": "^22.0.8",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@shopify/app-bridge-types": "^0.7.5",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/tsconfig": "^0.9.1",
-    "eslint-plugin-vue": "~10.10.0",
+    "eslint-plugin-vue": "~10.14.0",
     "jiti": "^2.7.0",
     "typescript": "~6.0.3",
-    "vite": "^8.2.1",
+    "vite": "^8.4.5",
     "vite-plugin-vue-devtools": "^8.2.1",
-    "vue-tsc": "^3.3.9"
+    "vue-tsc": "^3.4.4"
   }
 }

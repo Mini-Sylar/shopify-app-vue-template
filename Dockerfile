@@ -1,14 +1,13 @@
 FROM node:22-alpine
 
 # Set build arguments for environment variables
+# SHOPIFY_API_SECRET is a runtime variable: a build arg would be stored in the image
 ARG SHOPIFY_API_KEY
-ARG SHOPIFY_API_SECRET
 ARG SCOPES
 ARG HOST
 
 # Set runtime environment variables (NODE_ENV is set later for build vs. runtime)
 ENV SHOPIFY_API_KEY=$SHOPIFY_API_KEY
-ENV SHOPIFY_API_SECRET=$SHOPIFY_API_SECRET
 ENV SCOPES=$SCOPES
 ENV HOST=$HOST
 # Do not set NODE_ENV=production here yet, so devDependencies are installed for build

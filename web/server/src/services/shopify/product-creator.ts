@@ -70,12 +70,6 @@ const NOUNS = [
   'flower'
 ] as const
 
-interface ShopifyGraphQLResponse<T> {
-  body: {
-    data: T
-  }
-}
-
 interface ProductCreateData {
   productCreate: {
     product: {
@@ -104,8 +98,8 @@ interface ProductVariantBulkCreateData {
 
 const DEFAULT_PRODUCTS_COUNT = 5
 const CREATE_PRODUCT_MUTATION = `
-  mutation CreateProduct($input: ProductInput!) {
-    productCreate(input: $input) {
+  mutation CreateProduct($product: ProductCreateInput!) {
+    productCreate(product: $product) {
       product {
         id
         title
@@ -141,36 +135,30 @@ export default async function productCreator(
 
   try {
     for (let i = 0; i < count; i++) {
-      const productResponse = await client.request<ShopifyGraphQLResponse<ProductCreateData>>(
-        CREATE_PRODUCT_MUTATION,
-        {
-          variables: {
-            input: {
-              title: `${randomTitle()}`
-              // include other necessary fields here
-            }
+      const productResponse = await client.request<ProductCreateData>(CREATE_PRODUCT_MUTATION, {
+        variables: {
+          product: {
+            title: `${randomTitle()}`
+            // include other necessary fields here
           }
         }
-      )
+      })
 
-      if (productResponse.data?.body.data.productCreate.userErrors.length === 0) {
-        const productId = productResponse.data.body.data.productCreate.product.id
+      if (productResponse.data?.productCreate.userErrors.length === 0) {
+        const productId = productResponse.data.productCreate.product.id
 
-        await client.request<ShopifyGraphQLResponse<ProductVariantBulkCreateData>>(
-          CREATE_VARIANT_MUTATION,
-          {
-            variables: {
-              productId: productId,
-              variants: [
-                {
-                  price: randomPrice(),
-                  compareAtPrice: randomPrice() + 5
-                  // include other necessary fields here
-                }
-              ]
-            }
+        await client.request<ProductVariantBulkCreateData>(CREATE_VARIANT_MUTATION, {
+          variables: {
+            productId: productId,
+            variants: [
+              {
+                price: randomPrice(),
+                compareAtPrice: randomPrice() + 5
+                // include other necessary fields here
+              }
+            ]
           }
-        )
+        })
       }
     }
   } catch (error) {

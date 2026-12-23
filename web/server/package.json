@@ -3,36 +3,47 @@
   "version": "3.6.0",
   "private": true,
   "license": "MIT",
-  "main": "dist/index.js",
+  "main": "dist/src/index.js",
   "scripts": {
     "debug": "node --inspect-brk --enable-source-maps --import @swc-node/register/esm-register src/index.ts",
-    "dev": "cross-env NODE_ENV=development nodemon --ext ts,js --exec \"node --enable-source-maps --import @swc-node/register/esm-register\" src/index.ts --ignore ../client",
+    "dev": "cross-env NODE_ENV=development node --watch --enable-source-maps --import @swc-node/register/esm-register src/index.ts",
     "build": "swc ./src -d dist",
-    "serve": "cross-env NODE_ENV=production node --enable-source-maps dist/index.js",
+    "serve": "cross-env NODE_ENV=production node --enable-source-maps dist/src/index.js",
     "start": "npm run typecheck && npm run build && npm run serve",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "migrate:tokens": "node --import @swc-node/register/esm-register src/scripts/migrate-offline-tokens.ts"
   },
   "type": "module",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.13.0"
   },
   "dependencies": {
-    "@shopify/shopify-app-express": "^8.0.0",
     "@minisylar/shopify-app-session-storage-better-sqlite": "^2.0.1",
-    "better-sqlite3": "^13.0.3",
-    "compression": "^1.8.1",
+    "@shopify/shopify-api": "^15.2.0",
+    "@shopify/shopify-app-express": "^8.0.10",
+    "@shopify/shopify-app-session-storage": "^7.0.8",
+    "better-sqlite3": "^13.2.0",
+    "compression": "^1.8.2",
     "cross-env": "^10.1.0",
-    "serve-static": "^2.2.1",
-    "express": "^5.2.1"
+    "express": "^5.3.0",
+    "serve-static": "^2.2.1"
   },
   "devDependencies": {
     "@swc-node/register": "^1.12.1",
-    "@swc/cli": "^0.8.1",
-    "@swc/core": "^1.15.47",
+    "@swc/cli": "^0.8.2",
+    "@swc/core": "^1.16.32",
     "@types/express": "^5.0.6",
-    "@types/node": "^26.2.0",
-    "nodemon": "^3.1.14",
+    "@types/node": "^26.6.12",
     "typescript": "~6.0.3",
     "@types/better-sqlite3": "^9.6.0"
+  },
+  "overrides": {
+    "@minisylar/shopify-app-session-storage-better-sqlite": {
+      "@shopify/shopify-api": "^15.2.0",
+      "@shopify/shopify-app-session-storage": "^7.0.8"
+    },
+    "@swc/cli": {
+      "minimatch": "^11.0.22"
+    }
   }
 }
