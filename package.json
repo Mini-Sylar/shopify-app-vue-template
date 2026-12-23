@@ -50,11 +50,5 @@
   },
   "engines": {
     "node": ">=22.13.0"
-  },
-  "overrides": {
-    "@minisylar/shopify-app-session-storage-better-sqlite": {
-      "@shopify/shopify-api": "^15.2.0",
-      "@shopify/shopify-app-session-storage": "^7.0.8"
-    }
   }
 }

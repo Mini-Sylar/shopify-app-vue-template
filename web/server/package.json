@@ -15,7 +15,7 @@
     "node": ">=22.13.0"
   },
   "dependencies": {
-    "@minisylar/shopify-app-session-storage-better-sqlite": "^2.0.1",
+    "@minisylar/shopify-app-session-storage-better-sqlite": "^2.1.0",
     "@shopify/shopify-api": "^15.2.0",
     "@shopify/shopify-app-express": "^8.0.10",
     "@shopify/shopify-app-session-storage": "^7.0.8",
@@ -24,11 +24,5 @@
     "cross-env": "^10.1.0",
     "express": "^5.3.0",
     "serve-static": "^2.2.1"
-  },
-  "overrides": {
-    "@minisylar/shopify-app-session-storage-better-sqlite": {
-      "@shopify/shopify-api": "^15.2.0",
-      "@shopify/shopify-app-session-storage": "^7.0.8"
-    }
   }
 }
